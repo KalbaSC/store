@@ -565,6 +565,33 @@ async function login() {
   openApp();
 }
 
+function applyRoleUI() {
+  const role = currentUser.Role;
+
+  const map = {
+    dashboard: ["ALL"],
+    newRequest: ["REQUESTER", "ADMIN"],
+    items: ["STORE_KEEPER", "ADMIN"],
+    approvals: ["DIRECT_MANAGER", "SECRETARY", "STORE_KEEPER", "ACCOUNTING", "FINANCE_MANAGER", "ADMIN"],
+    purchase: ["PURCHASES", "ADMIN"],
+    inventory: ["STORE_KEEPER", "ADMIN"],
+    reports: ["FINANCE_MANAGER", "ADMIN"]
+  };
+
+  document.querySelectorAll("nav button").forEach(btn => {
+    const sec = btn.getAttribute("onclick").match(/'(.*?)'/)[1];
+
+    if (
+      map[sec].includes("ALL") ||
+      map[sec].includes(role)
+    ) {
+      btn.style.display = "inline-block";
+    } else {
+      btn.style.display = "none";
+    }
+  });
+}
+  
 function openApp() {
   loginPage.classList.add("hidden");
   app.classList.remove("hidden");
@@ -577,7 +604,7 @@ function openApp() {
   reqName.value = currentUser.Name;
   reqEmpId.value = currentUser.UserID;
   reqDept.value = currentUser.Department;
-
+applyRoleUI();
   loadAll();
 }
 
