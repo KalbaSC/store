@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>نظام إدارة المخازن الذكي</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    :root {
+      --black: #111;
+      --yellow: #ffd400;
+      --bg: #f4f6f9;
+      --card: #fff;
+      --text: #1c1c1c;
+      --muted: #777;
+      --green: #198754;
+      --red: #b00020;
+      --blue: #0d6efd;
+      --orange: #f59e0b;
+      --border: #e2e4e8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, #111, #222);
+      color: white;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 5px solid var(--yellow);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 23px;
+      color: var(--yellow);
+    }
+
+    header small {
+      color: #eee;
+    }
+
+    .userbox {
+      background: rgba(255,255,255,.08);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      overflow-x: auto;
+    }
+
+    nav button {
+      border: 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #f0f0f0;
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: bold;
+    }
+
+    nav button.active {
+      background: var(--yellow);
+    }
+
+    main {
+      max-width: 1300px;
+      margin: 22px auto;
+      padding: 0 14px;
+    }
+
+    section {
+      display: none;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.05);
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.04);
+    }
+
+    .stat b {
+      font-size: 26px;
+      display: block;
+      margin-top: 8px;
+    }
+
+    label {
+      font-weight: bold;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      font-family: inherit;
+      background: white;
+    }
+
+    textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+
+    .btn {
+      border: 0;
+      background: var(--black);
+      color: white;
+      padding: 10px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 3px;
+    }
+
+    .btn-yellow {
+      background: var(--yellow);
+      color: #111;
+    }
+
+    .btn-green {
+      background: var(--green);
+    }
+
+    .btn-red {
+      background: var(--red);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+    }
+
+    .btn-orange {
+      background: var(--orange);
+      color: #111;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      min-width: 900px;
+    }
+
+    th, td {
+      padding: 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    th {
+      background: #111;
+      color: var(--yellow);
+      position: sticky;
+      top: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #eee;
+    }
+
+    .badge.green { background: #d1fae5; color: #065f46; }
+    .badge.red { background: #fee2e2; color: #991b1b; }
+    .badge.orange { background: #ffedd5; color: #9a3412; }
+    .badge.blue { background: #dbeafe; color: #1e40af; }
+
+    .msg {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #e8f8ee;
+      color: #087a35;
+      font-weight: bold;
+    }
+
+    .login {
+      max-width: 430px;
+      margin: 80px auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .voucher {
+      direction: rtl;
+      background: white;
+      padding: 30px;
+      border: 2px solid #111;
+      max-width: 900px;
+      margin: 20px auto;
+      color: #111;
+    }
+
+    .voucher-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #111;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+
+    .qr {
+      border: 2px dashed #111;
+      padding: 15px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 13px;
+      direction: ltr;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+      }
+      nav, header, .no-print {
+        display: none !important;
+      }
+    }
+
+    @media(max-width: 900px) {
+      .grid, .grid3, .stats {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="loginPage" class="login card">
+  <h2>تسجيل الدخول</h2>
+  <p>نظام إدارة المخازن الذكي - نادي كلباء الرياضي الثقافي</p>
+
+  <label>رقم المستخدم</label>
+  <input id="loginUser" value="9999">
+
+  <label>الرقم السري</label>
+  <input id="loginPin" type="password" value="1234">
+
+  <button class="btn btn-yellow" onclick="login()">دخول</button>
+
+  <div id="loginMsg" class="msg"></div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div>
+      <h1>نظام إدارة المخازن الذكي</h1>
+      <small>طلب صرف مواد، تحقق رصيد، سند صرف، جرد، وتنبيهات حد إعادة الطلب</small>
+    </div>
+
+    <div class="userbox">
+      <div id="userInfo"></div>
+      <button class="btn btn-red" onclick="logout()">خروج</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="active" onclick="showSec('dashboard', this)">لوحة التحكم</button>
+    <button onclick="showSec('newRequest', this)">طلب صرف مواد</button>
+    <button onclick="showSec('items', this)">الأصناف والمخزون</button>
+    <button onclick="showSec('approvals', this)">الاعتمادات والإجراءات</button>
+    <button onclick="showSec('purchase', this)">طلبات الشراء</button>
+    <button onclick="showSec('inventory', this)">الجرد الشهري</button>
+    <button onclick="showSec('reports', this)">التقارير</button>
+  </nav>
+
+  <main>
+    <section id="dashboard" class="active">
+      <div class="stats">
+        <div class="stat">إجمالي الأصناف <b id="stItems">0</b></div>
+        <div class="stat">طلبات مفتوحة <b id="stOpen">0</b></div>
+        <div class="stat">بانتظار إجرائي <b id="stPending">0</b></div>
+        <div class="stat">تحت حد الطلب <b id="stLow">0</b></div>
+        <div class="stat">طلبات شراء <b id="stPurchase">0</b></div>
+      </div>
+
+      <div class="card">
+        <h3>الطلبات الحالية</h3>
+        <div id="requestsTable" class="table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h3>تنبيهات حد إعادة الطلب</h3>
+        <div id="lowStockTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="newRequest">
+      <div class="card">
+        <h2>طلب صرف مواد من المخازن</h2>
+
+        <div class="grid3">
+          <div>
+            <label>اسم مقدم الطلب</label>
+            <input id="reqName">
+          </div>
+
+          <div>
+            <label>رقم الموظف</label>
+            <input id="reqEmpId">
+          </div>
+
+          <div>
+            <label>القسم / الإدارة</label>
+            <input id="reqDept">
+          </div>
+
+          <div>
+            <label>مركز التكلفة / اللعبة الرياضية</label>
+            <input id="reqCostCenter" placeholder="مثال: كرة السلة">
+          </div>
+
+          <div>
+            <label>اسم المخزن</label>
+            <select id="reqStore">
+              <option>مخزن الملابس والأحذية الرياضية</option>
+              <option>مخزن المعدات والأدوات الرياضية</option>
+              <option>مخزن الأدوية</option>
+              <option>مخزن آخر</option>
+            </select>
+          </div>
+
+          <div>
+            <label>الغرض من الصرف</label>
+            <select id="reqPurpose">
+              <option>تدريب</option>
+              <option>مباراة</option>
+              <option>بطولة</option>
+              <option>معسكر</option>
+              <option>احتياج إداري</option>
+              <option>أخرى</option>
+            </select>
+          </div>
+        </div>
+
+        <h3>الأصناف المطلوبة</h3>
+        <div id="requestItems"></div>
+        <button class="btn btn-blue" onclick="addRequestItem()">+ إضافة صنف</button>
+
+        <h3>قائمة المستلمين / اللاعبين</h3>
+        <div id="recipients"></div>
+        <button class="btn btn-blue" onclick="addRecipient()">+ إضافة مستلم / لاعب</button>
+
+        <br><br>
+        <button class="btn btn-green" onclick="submitRequest()">إرسال الطلب</button>
+
+        <div id="requestMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <section id="items">
+      <div class="card">
+        <h2>إضافة صنف للمخزون</h2>
+
+        <div class="grid3">
+          <input id="itemId" placeholder="كود الصنف اختياري">
+          <input id="itemName" placeholder="اسم الصنف">
+          <input id="itemCategory" placeholder="التصنيف">
+          <select id="itemStore">
+            <option>مخزن الملابس والأحذية الرياضية</option>
+            <option>مخزن المعدات والأدوات الرياضية</option>
+            <option>مخزن الأدوية</option>
+            <option>مخزن آخر</option>
+          </select>
+          <input id="itemUnit" placeholder="الوحدة مثال: حبة / زوج / علبة">
+          <input id="itemQty" type="number" placeholder="الكمية الحالية">
+          <input id="itemReorder" type="number" placeholder="حد إعادة الطلب">
+          <input id="itemExpiry" type="date" placeholder="تاريخ الانتهاء">
+          <input id="itemSupplier" placeholder="المورد">
+          <input id="itemCost" type="number" placeholder="تكلفة الوحدة">
+        </div>
+
+        <button class="btn btn-green" onclick="addItem()">حفظ الصنف</button>
+        <div id="itemMsg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>المخزون الحالي</h2>
+        <input id="itemSearch" placeholder="بحث عن صنف..." oninput="renderItems()">
+        <br><br>
+        <div id="itemsTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="approvals">
+      <div class="card">
+        <h2>الاعتمادات والإجراءات</h2>
+        <p>حسب دور المستخدم، تظهر هنا الطلبات التي تحتاج إجراء.</p>
+        <div id="actionsTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="purchase">
+      <div class="card">
+        <h2>طلبات الشراء التلقائية</h2>
+        <p>يتم إنشاؤها عند عدم توفر الصنف أو عدم كفاية الكمية.</p>
+        <div id="purchaseTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="inventory">
+      <div class="card">
+        <h2>الجرد الشهري</h2>
+
+        <div class="grid">
+          <select id="countItem"></select>
+          <input id="actualQty" type="number" placeholder="الكمية الفعلية">
+          <textarea id="countNotes" placeholder="ملاحظات الجرد"></textarea>
+        </div>
+
+        <button class="btn btn-green" onclick="saveInventoryCount()">حفظ الجرد</button>
+        <div id="countMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <section id="reports">
+      <div class="card">
+        <h2>التقارير</h2>
+        <button class="btn btn-yellow" onclick="loadReports()">تحديث التقارير</button>
+
+        <h3>استهلاك مراكز التكلفة</h3>
+        <div id="costReport"></div>
+
+        <h3>حركات المخزون</h3>
+        <div id="movementsTable" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzmqu7ToagWeQUfOgcp2XwbMmhkkN8d7ZS3eSFcLm5AECKV20biqMSIT-WXTvh6ltg/exec";
+
+let currentUser = null;
+let DASH = {};
+let ITEMS = [];
+
+function api(action, data = {}) {
+  return new Promise((resolve, reject) => {
+    const callbackName = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 99999);
+
+    window[callbackName] = function(response) {
+      resolve(response);
+      delete window[callbackName];
+      script.remove();
+    };
+
+    const script = document.createElement("script");
+    const params = new URLSearchParams({
+      action,
+      data: JSON.stringify(data),
+      callback: callbackName
+    });
+
+    script.src = API_URL + "?" + params.toString();
+    script.onerror = reject;
+    document.body.appendChild(script);
+  });
+}
+
+async function login() {
+  const res = await api("login", {
+    userId: loginUser.value.trim(),
+    pin: loginPin.value.trim()
+  });
+
+  if (!res.ok) {
+    showMsg("loginMsg", res.message || "خطأ في تسجيل الدخول");
+    return;
+  }
+
+  currentUser = res.user;
+  sessionStorage.setItem("warehouseUser", JSON.stringify(currentUser));
+
+  openApp();
+}
+
+function openApp() {
+  loginPage.classList.add("hidden");
+  app.classList.remove("hidden");
+
+  userInfo.innerHTML = `
+    <b>${currentUser.Name}</b><br>
+    ${roleLabel(currentUser.Role)} - ${currentUser.Department}
+  `;
+
+  reqName.value = currentUser.Name;
+  reqEmpId.value = currentUser.UserID;
+  reqDept.value = currentUser.Department;
+
+  loadAll();
+}
+
+function logout() {
+  sessionStorage.removeItem("warehouseUser");
+  location.reload();
+}
+
+function roleLabel(role) {
+  const map = {
+    REQUESTER: "مقدم طلب",
+    DIRECT_MANAGER: "مدير الإدارة",
+    SECRETARY: "أمانة السر",
+    STORE_KEEPER: "أمين المخزن",
+    ACCOUNTING: "المحاسبة",
+    FINANCE_MANAGER: "المدير المالي",
+    PURCHASES: "المشتريات",
+    ADMIN: "مدير النظام"
+  };
+
+  return map[role] || role;
+}
+
+function showSec(id, btn) {
+  document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+
+  if (id === "reports") loadReports();
+}
+
+function showMsg(id, text) {
+  const el = document.getElementById(id);
+  el.style.display = "block";
+  el.innerHTML = text;
+}
+
+async function loadAll() {
+  const d = await api("getDashboard", { user: currentUser });
+  if (!d.ok) {
+    alert(d.message || "تعذر تحميل البيانات");
+    return;
+  }
+
+  DASH = d;
+  ITEMS = d.items || [];
+
+  stItems.innerText = d.stats.totalItems;
+  stOpen.innerText = d.stats.openRequests;
+  stPending.innerText = d.stats.pendingForMe;
+  stLow.innerText = d.stats.lowStock;
+  stPurchase.innerText = d.stats.purchaseRequests;
+
+  renderRequests();
+  renderLowStock();
+  renderItems();
+  renderActions();
+  renderPurchaseRequests();
+  fillItemSelects();
+}
+
+function addRequestItem() {
+  const div = document.createElement("div");
+  div.className = "grid3 card";
+  div.style.boxShadow = "none";
+
+  const options = ITEMS.map(i => `<option value="${i.ItemID}" data-name="${i.ItemName}">${i.ItemID} - ${i.ItemName} (${i.Qty})</option>`).join("");
+
+  div.innerHTML = `
+    <div>
+      <label>الصنف</label>
+      <select class="reqItemId" onchange="syncItemName(this)">
+        <option value="">اختر الصنف</option>
+        ${options}
+      </select>
+    </div>
+    <div>
+      <label>اسم الصنف</label>
+      <input class="reqItemName" placeholder="اسم الصنف">
+    </div>
+    <div>
+      <label>الكمية المطلوبة</label>
+      <input class="reqItemQty" type="number" min="1" value="1">
+    </div>
+  `;
+
+  requestItems.appendChild(div);
+}
+
+function syncItemName(sel) {
+  const name = sel.options[sel.selectedIndex].dataset.name || "";
+  sel.closest(".grid3").querySelector(".reqItemName").value = name;
+}
+
+function addRecipient() {
+  const div = document.createElement("div");
+  div.className = "grid3 card";
+  div.style.boxShadow = "none";
+
+  div.innerHTML = `
+    <div>
+      <label>اسم المستلم / اللاعب</label>
+      <input class="recName">
+    </div>
+    <div>
+      <label>رقم الهوية الإماراتية</label>
+      <input class="recId">
+    </div>
+    <div>
+      <label>المقاس</label>
+      <input class="recSize" placeholder="S / M / L / XL / رقم الحذاء">
+    </div>
+    <div>
+      <label>الصنف المستلم</label>
+      <input class="recItem">
+    </div>
+    <div>
+      <label>الكمية</label>
+      <input class="recQty" type="number" value="1">
+    </div>
+  `;
+
+  recipients.appendChild(div);
+}
+
+async function submitRequest() {
+  const items = [...document.querySelectorAll("#requestItems .grid3")].map(row => ({
+    itemId: row.querySelector(".reqItemId").value,
+    itemName: row.querySelector(".reqItemName").value,
+    qty: row.querySelector(".reqItemQty").value
+  })).filter(x => x.itemName && Number(x.qty) > 0);
+
+  const recs = [...document.querySelectorAll("#recipients .grid3")].map(row => ({
+    name: row.querySelector(".recName").value,
+    emiratesId: row.querySelector(".recId").value,
+    size: row.querySelector(".recSize").value,
+    itemName: row.querySelector(".recItem").value,
+    qty: row.querySelector(".recQty").value
+  })).filter(x => x.name);
+
+  const data = {
+    requesterName: reqName.value,
+    requesterID: reqEmpId.value,
+    department: reqDept.value,
+    costCenter: reqCostCenter.value,
+    storeName: reqStore.value,
+    purpose: reqPurpose.value,
+    items,
+    recipients: recs
+  };
+
+  const res = await api("submitRequest", data);
+
+  if (res.ok) {
+    showMsg("requestMsg", "تم إرسال طلب الصرف بنجاح. رقم الطلب: " + res.id);
+    requestItems.innerHTML = "";
+    recipients.innerHTML = "";
+    addRequestItem();
+    addRecipient();
+    loadAll();
+  } else {
+    alert(res.message || "حدث خطأ");
+  }
+}
+
+async function addItem() {
+  const data = {
+    itemId: itemId.value,
+    itemName: itemName.value,
+    category: itemCategory.value,
+    storeName: itemStore.value,
+    unit: itemUnit.value,
+    qty: itemQty.value,
+    reorderLimit: itemReorder.value,
+    expiryDate: itemExpiry.value,
+    supplier: itemSupplier.value,
+    unitCost: itemCost.value
+  };
+
+  const res = await api("addItem", data);
+
+  if (res.ok) {
+    showMsg("itemMsg", "تم حفظ الصنف بنجاح. الكود: " + res.id);
+    await loadAll();
+  } else {
+    alert(res.message || "حدث خطأ");
+  }
+}
+
+function renderRequests() {
+  renderTable("requestsTable", DASH.requests || [], [
+    "RequestID", "Date", "RequesterName", "Department", "CostCenter", "Purpose", "StoreName", "Status", "CurrentStep", "VoucherNo"
+  ]);
+}
+
+function renderLowStock() {
+  renderTable("lowStockTable", DASH.lowStock || [], [
+    "ItemID", "ItemName", "Category", "StoreName", "Qty", "ReorderLimit", "ExpiryDate", "Supplier"
+  ]);
+}
+
+function renderItems() {
+  const q = (itemSearch?.value || "").toLowerCase();
+
+  const rows = ITEMS.filter(i =>
+    !q ||
+    String(i.ItemName).toLowerCase().includes(q) ||
+    String(i.ItemID).toLowerCase().includes(q) ||
+    String(i.StoreName).toLowerCase().includes(q)
+  );
+
+  renderTable("itemsTable", rows, [
+    "ItemID", "ItemName", "Category", "StoreName", "Unit", "Qty", "ReorderLimit", "ExpiryDate", "Supplier", "UnitCost"
+  ]);
+}
+
+function renderActions() {
+  const rows = DASH.requests || [];
+
+  if (!rows.length) {
+    actionsTable.innerHTML = "لا توجد طلبات بانتظار الإجراء.";
+    return;
+  }
+
+  actionsTable.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>رقم الطلب</th>
+          <th>مقدم الطلب</th>
+          <th>مركز التكلفة</th>
+          <th>الغرض</th>
+          <th>الحالة</th>
+          <th>الإجراء</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r => `
+          <tr>
+            <td>${r.RequestID}</td>
+            <td>${r.RequesterName}</td>
+            <td>${r.CostCenter}</td>
+            <td>${r.Purpose}</td>
+            <td>${statusBadge(r.Status)}</td>
+            <td>${actionButtons(r)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function actionButtons(r) {
+  const role = currentUser.Role;
+
+  if (role === "STORE_KEEPER" && r.CurrentStep === "STORE_KEEPER") {
+    return `<button class="btn btn-blue" onclick="checkStock('${r.RequestID}')">تحقق من الرصيد</button>`;
+  }
+
+  if (role === "STORE_KEEPER" && r.CurrentStep === "STORE_KEEPER_ISSUE") {
+    return `<button class="btn btn-green" onclick="issueRequest('${r.RequestID}')">إصدار سند الصرف</button>`;
+  }
+
+  if (role === "DIRECT_MANAGER" && r.CurrentStep === "DIRECT_MANAGER") {
+    return approveBtns(r.RequestID);
+  }
+
+  if (role === "SECRETARY" && r.CurrentStep === "SECRETARY") {
+    return approveBtns(r.RequestID);
+  }
+
+  if (role === "ACCOUNTING" && r.CurrentStep === "ACCOUNTING") {
+    return `<button class="btn btn-green" onclick="finalReview('${r.RequestID}', 'approve')">تمت مراجعة المحاسب</button>`;
+  }
+
+  if (role === "FINANCE_MANAGER" && r.CurrentStep === "FINANCE_MANAGER") {
+    return `<button class="btn btn-green" onclick="finalReview('${r.RequestID}', 'approve')">اعتماد نهائي</button>`;
+  }
+
+  return `
+    <button class="btn btn-yellow" onclick="printVoucher('${r.RequestID}')">طباعة السند</button>
+  `;
+}
+
+function approveBtns(id) {
+  return `
+    <button class="btn btn-green" onclick="approveRequest('${id}', 'approve')">اعتماد</button>
+    <button class="btn btn-red" onclick="approveRequest('${id}', 'reject')">رفض</button>
+  `;
+}
+
+async function checkStock(id) {
+  const res = await api("checkStock", {
+    requestId: id,
+    user: {
+      name: currentUser.Name,
+      role: currentUser.Role
+    }
+  });
+
+  if (res.ok) {
+    alert(res.allAvailable ? "الأصناف متوفرة وتم تحويل الطلب للاعتماد." : "يوجد نقص وتم إنشاء طلب شراء تلقائي.");
+    loadAll();
+  } else {
+    alert(res.message || "حدث خطأ");
+  }
+}
+
+async function approveRequest(id, decision) {
+  const notes = prompt("ملاحظات الإجراء:", "") || "";
+
+  const res = await api("approveRequest", {
+    requestId: id,
+    decision,
+    notes,
+    user: {
+      name: currentUser.Name,
+      role: currentUser.Role
+    }
+  });
+
+  if (res.ok) {
+    alert(decision === "approve" ? "تم الاعتماد" : "تم الرفض");
+    loadAll();
+  } else {
+    alert(res.message || "حدث خطأ");
+  }
+}
+
+async function issueRequest(id) {
+  if (!confirm("سيتم خصم الكميات من المخزون وإصدار سند صرف. هل تريد المتابعة؟")) return;
+
+  const res = await api("issueRequest", {
+    requestId: id,
+    user: {
+      name: currentUser.Name,
+      role: currentUser.Role
+    }
+  });
+
+  if (res.ok) {
+    alert("تم إصدار السند: " + res.voucherNo);
+    loadAll();
+    printVoucher(id);
+  } else {
+    alert(res.message || "حدث خطأ");
+  }
+}
+
+async function finalReview(id, decision) {
+  const notes = prompt("ملاحظات المراجعة:", "") || "";
+
+  const res = await api("finalReview", {
+    requestId: id,
+    decision,
+    notes,
+    user: {
+      name: currentUser.Name,
+      role: currentUser.Role
+    }
+  });
+
+  if (res.ok) {
+    alert("تم حفظ الإجراء");
+    loadAll();
+  } else {
+    alert(res.message || "حدث خطأ");
+  }
+}
+
+function renderPurchaseRequests() {
+  renderTable("purchaseTable", DASH.purchaseRequests || [], [
+    "PurchaseID", "SourceRequestID", "ItemID", "ItemName", "RequestedQty", "Reason", "Status", "CreatedAt"
+  ]);
+}
+
+function fillItemSelects() {
+  countItem.innerHTML = ITEMS.map(i => `
+    <option value="${i.ItemID}">${i.ItemID} - ${i.ItemName} | الرصيد: ${i.Qty}</option>
+  `).join("");
+}
+
+async function saveInventoryCount() {
+  const res = await api("saveInventoryCount", {
+    itemId: countItem.value,
+    actualQty: actualQty.value,
+    notes: countNotes.value,
+    byUser: currentUser.Name
+  });
+
+  if (res.ok) {
+    showMsg("countMsg", "تم حفظ الجرد بنجاح");
+    actualQty.value = "";
+    countNotes.value = "";
+    loadAll();
+  } else {
+    alert(res.message || "حدث خطأ");
+  }
+}
+
+async function printVoucher(id) {
+  const res = await api("getVoucher", { requestId: id });
+
+  if (!res.ok) {
+    alert(res.message || "تعذر تحميل السند");
+    return;
+  }
+
+  const r = res.request;
+
+  printArea.innerHTML = `
+    <div class="voucher">
+      <div class="voucher-head">
+        <div>
+          <h2>نادي كلباء الرياضي الثقافي</h2>
+          <h3>سند صرف مخزني</h3>
+        </div>
+        <div class="qr">${r.QR || r.RequestID}</div>
+      </div>
+
+      <p><b>رقم السند:</b> ${r.VoucherNo || "غير صادر"}</p>
+      <p><b>رقم الطلب:</b> ${r.RequestID}</p>
+      <p><b>التاريخ:</b> ${r.Date}</p>
+      <p><b>اسم المخزن:</b> ${r.StoreName}</p>
+      <p><b>اسم المستلم:</b> ${r.RequesterName}</p>
+      <p><b>القسم:</b> ${r.Department}</p>
+      <p><b>مركز التكلفة:</b> ${r.CostCenter}</p>
+      <p><b>الغرض من الصرف:</b> ${r.Purpose}</p>
+
+      <h3>الأصناف المصروفة</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>كود الصنف</th>
+            <th>الصنف</th>
+            <th>المطلوب</th>
+            <th>المعتمد</th>
+            <th>الرصيد عند التحقق</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${res.items.map(i => `
+            <tr>
+              <td>${i.ItemID}</td>
+              <td>${i.ItemName}</td>
+              <td>${i.RequestedQty}</td>
+              <td>${i.ApprovedQty}</td>
+              <td>${i.AvailableQty}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+
+      <h3>قائمة المستلمين / اللاعبين</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>الهوية الإماراتية</th>
+            <th>المقاس</th>
+            <th>الصنف</th>
+            <th>الكمية</th>
+            <th>التوقيع</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${res.recipients.map(x => `
+            <tr>
+              <td>${x.RecipientName}</td>
+              <td>${x.EmiratesID}</td>
+              <td>${x.Size}</td>
+              <td>${x.ItemName}</td>
+              <td>${x.Qty}</td>
+              <td>____________</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+
+      <br><br>
+      <table>
+        <tr>
+          <td><b>توقيع المستلم</b><br><br>____________</td>
+          <td><b>توقيع مسؤول المخزن</b><br><br>____________</td>
+          <td><b>ختم المخزن</b><br><br>____________</td>
+        </tr>
+      </table>
+    </div>
+  `;
+
+  setTimeout(() => window.print(), 300);
+}
+
+async function loadReports() {
+  const res = await api("getReports", {});
+
+  if (!res.ok) {
+    alert("تعذر تحميل التقارير");
+    return;
+  }
+
+  costReport.innerHTML = Object.keys(res.byCostCenter || {}).map(k => `
+    <div class="card" style="box-shadow:none">
+      <b>${k}</b>: ${res.byCostCenter[k]} وحدة مصروفة
+    </div>
+  `).join("") || "لا توجد بيانات";
+
+  renderTable("movementsTable", DASH.movements || [], [
+    "MovementID", "Date", "Type", "RequestID", "ItemName", "Qty", "BeforeQty", "AfterQty", "StoreName", "CostCenter", "ByUser"
+  ]);
+}
+
+function renderTable(id, rows, keys) {
+  const el = document.getElementById(id);
+
+  if (!rows || !rows.length) {
+    el.innerHTML = "لا توجد بيانات";
+    return;
+  }
+
+  el.innerHTML = `
+    <table>
+      <thead>
+        <tr>${keys.map(k => `<th>${label(k)}</th>`).join("")}</tr>
+      </thead>
+      <tbody>
+        ${rows.map(r => `
+          <tr>${keys.map(k => `<td>${formatCell(k, r[k])}</td>`).join("")}</tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function label(k) {
+  const map = {
+    RequestID: "رقم الطلب",
+    Date: "التاريخ",
+    RequesterName: "مقدم الطلب",
+    Department: "القسم",
+    CostCenter: "مركز التكلفة",
+    Purpose: "الغرض",
+    StoreName: "المخزن",
+    Status: "الحالة",
+    CurrentStep: "المرحلة",
+    VoucherNo: "رقم السند",
+    ItemID: "كود الصنف",
+    ItemName: "الصنف",
+    Category: "التصنيف",
+    Unit: "الوحدة",
+    Qty: "الرصيد",
+    ReorderLimit: "حد الطلب",
+    ExpiryDate: "الصلاحية",
+    Supplier: "المورد",
+    UnitCost: "تكلفة الوحدة"
+  };
+
+  return map[k] || k;
+}
+
+function formatCell(k, v) {
+  if (k === "Status") return statusBadge(v);
+  if (k === "CurrentStep") return stepBadge(v);
+  return v || "";
+}
+
+function statusBadge(v) {
+  let cls = "blue";
+  if (String(v).includes("مرفوض")) cls = "red";
+  if (String(v).includes("مغلق")) cls = "green";
+  if (String(v).includes("نقص")) cls = "orange";
+  return `<span class="badge ${cls}">${v || ""}</span>`;
+}
+
+function stepBadge(v) {
+  const labels = {
+    STORE_KEEPER: "تحقق أمين المخزن",
+    DIRECT_MANAGER: "اعتماد مدير الإدارة",
+    SECRETARY: "اعتماد أمانة السر",
+    STORE_KEEPER_ISSUE: "إصدار سند الصرف",
+    ACCOUNTING: "مراجعة المحاسب",
+    FINANCE_MANAGER: "مراجعة المدير المالي",
+    PURCHASES: "المشتريات",
+    CLOSED: "مغلق",
+    REJECTED: "مرفوض"
+  };
+
+  return `<span class="badge">${labels[v] || v || ""}</span>`;
+}
+
+const saved = sessionStorage.getItem("warehouseUser");
+if (saved) {
+  currentUser = JSON.parse(saved);
+  openApp();
+}
+
+addRequestItem();
+addRecipient();
+</script>
+
+</body>
+</html>
